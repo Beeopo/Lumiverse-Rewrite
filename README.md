@@ -36,7 +36,11 @@ one model and rewrite prose with another (e.g. a fast local model for quick edit
   description, and hide built-ins.
 
 **Capture & apply**
-- **Watch mode** auto-captures whatever you highlight in a message; `Alt+R` captures on demand.
+- **Watch mode** auto-captures whatever you highlight in a message; **Capture** (or `Alt+R`) captures on demand.
+- **Floating button** (on by default on touch screens, switch in Options): a pen you can drag
+  anywhere. Tap it to capture the selection and open Rewrite. On a phone, first turn off
+  Lumiverse's **Settings → Chat → Enable right-click / long-press menu on messages**, or a
+  long-press opens that menu instead of selecting text.
 - Corruption-safe in-place splice (render→raw alignment with an authoritative guard) so the
   rewrite lands exactly where you selected and nowhere else.
 - **Formatting-preserving** — `<font>` colours and markdown (`*italics*`, quotes, links) inside
@@ -62,7 +66,7 @@ This extension ships pre-built bundles in `dist/`. To use it in Lumiverse:
 
 Requires Lumiverse **1.1.0** or newer. The extension
 requests these permissions (declared in `spindle.json`): `generation`, `chat_mutation`,
-`characters`, `personas`, `memories`, `world_books`. Context sources you don't grant are skipped.
+`characters`, `personas`, `memories`, `world_books`, `ui_panels` (the floating button). Context sources you don't grant are skipped.
 
 ## Build from source
 

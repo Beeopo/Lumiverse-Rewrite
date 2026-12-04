@@ -324,7 +324,7 @@ export function setup(ctx: SpindleFrontendContext): () => void {
     .rw-main.on { flex: 1 1 auto; min-height: 0; gap: 10px; padding-top: 12px; }
     .rw-top { display: flex; align-items: center; gap: 8px; }
     .rw-grow { flex: 1 1 auto; min-width: 0; }
-    .rw-badge { display: inline-flex; align-items: center; gap: 6px; max-width: 70%; height: 24px; padding: 0 9px; border: 0; border-radius: 99px; background: var(--lumiverse-fill-strong); color: var(--lumiverse-text-muted); font: inherit; font-size: calc(11px * var(--lumiverse-font-scale, 1)); font-weight: 600; cursor: pointer; }
+    .rw-badge { display: inline-flex; align-items: center; gap: 6px; max-width: 70%; min-width: 0; height: 24px; padding: 0 9px; border: 0; border-radius: 99px; background: var(--lumiverse-fill-strong); color: var(--lumiverse-text-muted); font: inherit; font-size: calc(11px * var(--lumiverse-font-scale, 1)); font-weight: 600; cursor: pointer; }
     .rw-badge span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .rw-badge:hover { color: var(--lumiverse-text); }
     .rw-dot { flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; background: var(--lumiverse-text-dim); }
@@ -335,6 +335,8 @@ export function setup(ctx: SpindleFrontendContext): () => void {
     .rw-lnk:hover { text-decoration: underline; text-underline-offset: 2px; }
     .rw-lnk[aria-pressed="true"] { color: #fff; background: color-mix(in srgb, var(--rw-accent) 26%, transparent); border-radius: 5px; padding: 1px 6px; margin: -1px -6px; }
     .rw-lnk:disabled { opacity: .45; cursor: default; text-decoration: none; }
+    .rw-fab { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--lumiverse-accent, var(--lumiverse-primary)); display: grid; place-items: center; background: rgba(16, 14, 22, .92); color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.45); cursor: pointer; touch-action: none; position: relative; }
+    .rw-fab.on::after { content: ""; position: absolute; top: 1px; right: 1px; width: 11px; height: 11px; border-radius: 50%; background: var(--lumiverse-success, #4ade80); border: 2px solid rgb(16, 14, 22); }
     .rw-hint { font-size: calc(11px * var(--lumiverse-font-scale, 1)); color: var(--lumiverse-text-dim); }
     .rw-mrow { display: flex; align-items: center; gap: 10px; }
     .rw-seg { display: inline-flex; flex: 0 0 auto; background: var(--lumiverse-fill-strong); border-radius: 8px; padding: 2px; }
@@ -376,13 +378,14 @@ export function setup(ctx: SpindleFrontendContext): () => void {
     }
   `)
 
+  const TAB_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`
   const tab = ctx.ui.registerDrawerTab({
     id: "rewrite_assistant",
     title: "Rewrite",
     shortName: "Rewrite",
     description: "Rewrite selected message text with an LLM style profile",
     keywords: ["rewrite", "edit", "prose", "style"],
-    iconSvg: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+    iconSvg: TAB_ICON,
   })
 
   const root = ctx.dom.createElement("div")
@@ -406,6 +409,7 @@ export function setup(ctx: SpindleFrontendContext): () => void {
       <div class="rw-top">
         <button class="rw-badge" type="button" id="rw-conn-badge" title="Change the connection in Options"><span class="rw-dot"></span><span id="rw-conn-name">No connection</span></button>
         <span class="rw-grow"></span>
+        <button class="rw-lnk" type="button" id="rw-capture" title="Capture the highlighted text (Alt+R)">Capture</button>
         <label class="rw-tog" title="Auto-capture highlighted text"><input type="checkbox" id="rw-watch" /><span class="rw-tog-sl"></span>Watch</label>
       </div>
 
@@ -424,7 +428,7 @@ export function setup(ctx: SpindleFrontendContext): () => void {
 
       <div class="rw-card">
         <div class="rw-card-hd"><div class="rw-seg" role="tablist" aria-label="Text view"><button type="button" class="on" id="rw-v-in">Original</button><button type="button" id="rw-v-out" disabled>Rewrite</button><button type="button" id="rw-v-diff" disabled>Changes</button></div><span class="rw-grow"></span><span id="rw-delta" class="rw-delta"></span></div>
-        <textarea class="rw-cardtext" id="rw-input" aria-label="Text to rewrite" placeholder="Highlight text in a message (Watch on), or type here. Alt+R captures the selection."></textarea>
+        <textarea class="rw-cardtext" id="rw-input" aria-label="Text to rewrite" placeholder="Highlight text in a message (Watch on), or type here. Capture or Alt+R grabs the selection."></textarea>
         <textarea class="rw-cardtext" id="rw-output" aria-label="Rewrite" placeholder="The rewrite appears here. You can edit it before applying." style="display:none;"></textarea>
         <div id="rw-diff" class="rw-cardtext rw-diff" style="display:none;"></div>
       </div>
@@ -495,6 +499,7 @@ export function setup(ctx: SpindleFrontendContext): () => void {
             <label class="rw-tog"><input type="checkbox" id="rw-autoapply" /><span class="rw-tog-sl"></span>Auto-apply</label>
             <label class="rw-tog"><input type="checkbox" id="rw-diff-toggle" /><span class="rw-tog-sl"></span>Open on Changes</label>
             <label class="rw-tog"><input type="checkbox" id="rw-debug" /><span class="rw-tog-sl"></span>Debug log</label>
+            <label class="rw-tog" title="A movable pen button that captures the selection and opens Rewrite. Saved per device"><input type="checkbox" id="rw-fab" /><span class="rw-tog-sl"></span>Floating button</label>
           </div>
           <div class="rw-row"><span class="rw-label">Undo depth</span><input type="number" id="rw-histdepth" min="1" max="100" value="30" class="rw-input rw-num" title="Undo/redo history depth (1–100)" aria-label="Undo history depth" /></div>
           <div class="rw-row"><span class="rw-label">Timeout (s)</span><input type="number" id="rw-timeout" min="10" max="600" step="5" value="120" class="rw-input rw-num" title="Give up on a model call after this many seconds (10–600)" aria-label="Request timeout in seconds" /></div>
@@ -961,7 +966,7 @@ export function setup(ctx: SpindleFrontendContext): () => void {
     // Clear local session state that survives a config re-sync — the backend's config echo
     // only refreshes form values, so without this the panel keeps a stale capture/output/
     // "Update" profile-edit state after reset.
-    capture = null; multiCapture = null; resultPending = false
+    capture = null; multiCapture = null; resultPending = false; syncFab()
     multiOn = false; multiPicks = []; styleEditing = false; styleExpanded = false
     inputEl.value = ""; outputEl.value = ""; outputEl.readOnly = false
     editingProfileId = null; newProfAdd.textContent = "Add style"
@@ -1164,7 +1169,7 @@ export function setup(ctx: SpindleFrontendContext): () => void {
       outputEl.value = ""; outputEl.readOnly = true
       resultPending = false
       updateDiffView()
-      setStatus(capEl, `captured ✓ ${multi.segments.length} messages`)
+      setStatus(capEl, `captured ✓ ${multi.segments.length} messages`); syncFab()
       schedulePreview()
       return true
     }
@@ -1190,11 +1195,23 @@ export function setup(ctx: SpindleFrontendContext): () => void {
     resultPending = false
     inputEl.value = result.text
     updateDiffView()
-    setStatus(capEl, `captured ✓ from message ${result.cap.messageId.slice(0, 8)} (${result.text.length} chars)`)
+    setStatus(capEl, `captured ✓ from message ${result.cap.messageId.slice(0, 8)} (${result.text.length} chars)`); syncFab()
     schedulePreview()
     return true
   }
+  // Last non-empty selection inside a message. A tap on the Capture button clears the
+  // selection on touch devices before the click lands, so the button restores this one.
+  let lastMsgRange: Range | null = null
   const onSelectionChange = () => {
+    const sel = window.getSelection()
+    if (sel && !sel.isCollapsed && sel.rangeCount) {
+      const r = sel.getRangeAt(0), n = r.startContainer
+      lastMsgRange = (n.nodeType === Node.ELEMENT_NODE ? (n as Element) : n.parentElement)?.closest('[data-component="MessageContent"]') ? r.cloneRange() : null
+    } else {
+      // A selection inside a text field reads as collapsed here; it still replaces the remembered one.
+      const a = document.activeElement
+      if ((a instanceof HTMLTextAreaElement || a instanceof HTMLInputElement) && a.selectionStart !== a.selectionEnd) lastMsgRange = null
+    }
     if (!watchEl.checked) return
     // Freeze auto-recapture ONLY while a rewrite is in flight — a stray selection between
     // Run and result-arrival would swap `capture`/`multiCapture` and (with autoApply) land
@@ -1217,6 +1234,42 @@ export function setup(ctx: SpindleFrontendContext): () => void {
     }
   }
   document.addEventListener("keydown", onKeyDown)
+  // Capture button: the on-demand path for keyboards without Alt (mobile).
+  const captureBtn = $("rw-capture") as HTMLButtonElement
+  captureBtn.addEventListener("pointerdown", (e) => e.preventDefault()) // keep the selection on desktop
+  const captureNow = () => {
+    if (running) return
+    const sel = window.getSelection()
+    if (sel && sel.isCollapsed && lastMsgRange) { sel.removeAllRanges(); sel.addRange(lastMsgRange) }
+    if (!doCapture()) setStatus(capEl, "Highlight text in a message first.", true)
+  }
+  captureBtn.addEventListener("click", captureNow)
+
+  // Floating pen button: capture + open this drawer. Per-device on/off and position
+  // (localStorage), on by default for touch screens.
+  const FAB = 48, fabEl = $("rw-fab") as HTMLInputElement
+  let fab: ReturnType<typeof ctx.ui.createFloatWidget> | null = null, fabBtn: HTMLButtonElement | null = null
+  // Dot on the pen while a capture is held.
+  function syncFab() { fabBtn?.classList.toggle("on", !!(capture || multiCapture)) }
+  const setFab = (on: boolean) => {
+    if (!on) { fab?.destroy(); fab = fabBtn = null; return }
+    if (fab) return
+    let pos: { x: number; y: number } | null = null
+    try { pos = JSON.parse(localStorage.getItem("rw-fab-pos") || "null") } catch {}
+    // Saved on a wider/taller screen (rotation): the host would clamp it onto the Send button.
+    if (pos && (pos.x > window.innerWidth - FAB || pos.y > window.innerHeight - FAB)) pos = null
+    fab = ctx.ui.createFloatWidget({ width: FAB, height: FAB, chromeless: true, tooltip: "Capture selection",
+      initialPosition: pos ?? { x: window.innerWidth - FAB - 16, y: window.innerHeight - FAB - 160 } })
+    fab.onDragEnd((p) => localStorage.setItem("rw-fab-pos", JSON.stringify(p)))
+    const b = ctx.dom.createElement("button") as HTMLButtonElement
+    b.type = "button"; b.className = "rw-fab"; b.title = "Capture selection"
+    b.innerHTML = TAB_ICON
+    b.addEventListener("click", () => { captureNow(); tab.activate() })
+    fab.root.appendChild(b); fabBtn = b; syncFab()
+  }
+  fabEl.checked = (localStorage.getItem("rw-fab") ?? (matchMedia("(pointer: coarse)").matches ? "1" : "0")) === "1"
+  setFab(fabEl.checked)
+  fabEl.addEventListener("change", () => { localStorage.setItem("rw-fab", fabEl.checked ? "1" : "0"); setFab(fabEl.checked) })
 
   // ── Controls ──
   lenEl.addEventListener("input", () => { lenValEl.value = String(posToPct(Number(lenEl.value))) })
@@ -1450,7 +1503,7 @@ export function setup(ctx: SpindleFrontendContext): () => void {
     }
     const liveR = liveRenderedFor(capture.messageId)
     if (liveR === null || liveR !== capture.R) {
-      capture = null
+      capture = null; syncFab()
       setStatus(capEl, "")
       setStatus(msgEl, "The message changed since you selected it. Re-select the text and run again.", true)
       return
@@ -1586,7 +1639,7 @@ export function setup(ctx: SpindleFrontendContext): () => void {
         const partial = !!multiCapture?.segments.some((s) => s.output != null)
         endRun()
         if (partial) resultPending = true // keep the finished segments applyable
-        else { outputEl.readOnly = false; multiCapture = null }
+        else { outputEl.readOnly = false; multiCapture = null; syncFab() }
         // A streamed run that didn't finish leaves the previous result in place.
         if (streamed && !multiCapture) outputEl.value = prevOutput
         streamed = false
@@ -1601,7 +1654,7 @@ export function setup(ctx: SpindleFrontendContext): () => void {
         undoBtn.disabled = !m.canUndo
         redoBtn.disabled = !m.canRedo
         setStatus(msgEl, `Applied ${m.applied} message(s).${m.skipped.length ? " Skipped " + m.skipped.length + " (couldn't locate)." : ""}`)
-        multiCapture = null
+        multiCapture = null; syncFab()
         resultPending = false
         outputEl.readOnly = false
         syncActions()
@@ -1678,6 +1731,7 @@ export function setup(ctx: SpindleFrontendContext): () => void {
     fitObserver.disconnect()
     window.removeEventListener("resize", fitPanel)
     offActivate()
+    fab?.destroy()
     removeStyle()
     ctx.dom.cleanup()
     tab.destroy()
