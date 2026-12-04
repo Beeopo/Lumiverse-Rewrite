@@ -4,14 +4,17 @@ All notable changes to this extension are documented here. The format is based o
 [Keep a Changelog](https://keepachangelog.com/), and the project aims to follow
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.5.0] — 2026-12-04
+
+Capture on phones.
 
 ### Added
 - **Capture button** beside Watch, for keyboards without Alt (phones). It does what `Alt+R` does. If a tap clears the highlight first, it uses the last text highlighted in a message. ([#1](https://github.com/Beeopo/Lumiverse-Rewrite/issues/1))
-- **Floating button.** A pen you can drag anywhere. Tap it to capture the selection and open Rewrite. On by default on touch screens; switch it in Options → Behaviour. A green dot on the pen shows when text is captured. The switch and position are saved per device. Needs the new `ui_panels` permission.
+- **Floating button.** A pen you can drag anywhere. Tap it to capture the selection and open Rewrite. On by default on touch screens; switch it in Options → Behaviour. A green dot on the pen shows when text is captured. The switch and position are saved per device.
 
 ### Changed
 - The connection badge shortens with "…" so the top row fits a phone screen.
+- Requests the `ui_panels` permission again, for the floating button.
 
 ## [1.4.0] — 2026-11-22
 
